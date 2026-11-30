@@ -92,14 +92,11 @@ double rnorm_reflect_pos(double mean, double sd);
 /* Compute vector for generation time density, evaluated from 0 to MAX_GENTIME with given parameters */
 void GenDensity(Parameters *param, Global global);
 
-/* Accept candidate? */
-int stageAccept(long double candidate, long double old);
+/* Log Likelihood of the proposal distribution, the reflected normal, for the MH acceptance probability */
+long double logRefNorm(double a, double b, double sigma);
 
 /* MCMC outpath file name */
 void file_outpath(char *path, size_t path_sz, int chain_id);
-
-/* I just wanna see how long things take */
-double what_time(void);
 
 /* Run MCMC chain */
 void run_chain(int chain_id, int Nsim, int burnin, Individuals *indiv, 

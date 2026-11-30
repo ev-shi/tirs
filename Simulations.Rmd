@@ -329,9 +329,9 @@ trial_pop <- sim_pop(n_clusters, n_per_cluster, n_per_block)
 Infect population
 ```{r}
 infected_pop <- infect_pop(trial_pop, gen_prob, 5, 
-                       alpha = -log((0.5 + 1 - n_per_block) 
+                       alpha = -log((1 + 1 - n_per_block) 
                                     / (1 - n_per_block)), 
-                       beta  = -log((0.4 - n_per_cluster + n_per_block)
+                       beta  = -log((1 - n_per_cluster + n_per_block)
                                     / (n_per_block - n_per_cluster)),
                        gamma = 1, r = 0.039)
 
@@ -417,6 +417,8 @@ base_11_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/base_full.r
 ```
 
 ```{r}
+# Cox
+## Entire population
 ggplot(base_11, aes(x = gamma, y = prop_cox_yes_full)) +
   geom_line() +
   geom_point() +
@@ -431,7 +433,7 @@ ggplot(base_11, aes(x = gamma, y = prop_cox_yes_full)) +
   ) +
   theme_classic() +
   theme(legend.position = "bottom")
-
+## Adults
 ggplot(base_11, aes(x = gamma, y = prop_cox_yes_adults)) +
   geom_line() +
   geom_point() +
@@ -446,7 +448,7 @@ ggplot(base_11, aes(x = gamma, y = prop_cox_yes_adults)) +
   ) +
   theme_classic() +
   theme(legend.position = "bottom")
-
+## Children
 ggplot(base_11, aes(x = gamma, y = prop_cox_yes_kids)) +
   geom_line() +
   geom_point() +
@@ -461,11 +463,60 @@ ggplot(base_11, aes(x = gamma, y = prop_cox_yes_kids)) +
   ) +
   theme_classic() +
   theme(legend.position = "bottom")
+
+# Poisson
+## Entire population
+ggplot(base_11, aes(x = gamma, y = prop_pois_yes_full)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  scale_y_continuous(breaks = seq(0.1, 1, by = 0.1),
+                     limits = c(0.1,1)) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: All",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+## Adults
+ggplot(base_11, aes(x = gamma, y = prop_pois_yes_adults)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  scale_y_continuous(breaks = seq(0.1, 1, by = 0.1),
+                     limits = c(0.1,1)) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+# Children
+ggplot(base_11, aes(x = gamma, y = prop_pois_yes_kids)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  scale_y_continuous(breaks = seq(0.1, 1, by = 0.1),
+                     limits = c(0.1,1)) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
 ```
 
 Estimated effectiveness
 
 ```{r}
+# Cox 
+## Entire pop
 ggplot(base_11, aes(x = gamma, y = cox_mean_full)) +
   geom_point(shape = 21, color = "black", stroke = 1) +
   geom_line(color = "black", linetype = "solid") +
@@ -479,7 +530,6 @@ ggplot(base_11, aes(x = gamma, y = cox_mean_full)) +
     y = "Estimated efficacy (1 – HR)"
   ) +
   scale_x_continuous(breaks = unique(base_11$gamma)) +
-#  scale_y_continuous(limits = c(0, 0.12)) + 
   theme_classic() +
   theme(
     plot.title   = element_text(size = 14, face = "bold"),
@@ -487,7 +537,7 @@ ggplot(base_11, aes(x = gamma, y = cox_mean_full)) +
     axis.title   = element_text(size = 12),
     legend.position = "bottom"
   )
-
+## Adults
 ggplot(base_11, aes(x = gamma, y = cox_mean_adults)) +
   geom_point(shape = 21, color = "black", stroke = 1) +
   geom_line(color = "black", linetype = "solid") +
@@ -501,7 +551,6 @@ ggplot(base_11, aes(x = gamma, y = cox_mean_adults)) +
     y = "Estimated efficacy (1 – HR)"
   ) +
   scale_x_continuous(breaks = unique(base_11$gamma)) +
-#  scale_y_continuous(limits = c(0, 0.12)) + 
   theme_classic() +
   theme(
     plot.title   = element_text(size = 14, face = "bold"),
@@ -509,7 +558,7 @@ ggplot(base_11, aes(x = gamma, y = cox_mean_adults)) +
     axis.title   = element_text(size = 12),
     legend.position = "bottom"
   )
-
+## Children
 ggplot(base_11, aes(x = gamma, y = cox_mean_kids)) +
   geom_point(shape = 21, color = "black", stroke = 1) +
   geom_line(color = "black", linetype = "solid") +
@@ -523,7 +572,71 @@ ggplot(base_11, aes(x = gamma, y = cox_mean_kids)) +
     y = "Estimated efficacy (1 – HR)"
   ) +
   scale_x_continuous(breaks = unique(base_11$gamma)) +
-#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+# Poisson
+## Entire pop
+ggplot(base_11, aes(x = gamma, y = pois_mean_full)) +
+  geom_point(shape = 21, color = "black", stroke = 1) +
+  geom_line(color = "black", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "black") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+## Adults
+ggplot(base_11, aes(x = gamma, y = pois_mean_adults)) +
+  geom_point(shape = 21, color = "black", stroke = 1) +
+  geom_line(color = "black", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "black") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+## Children
+ggplot(base_11, aes(x = gamma, y = pois_mean_kids)) +
+  geom_point(shape = 21, color = "black", stroke = 1) +
+  geom_line(color = "black", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_kids, ymax = pois_upr_mean_kids), width = 0.02, color = "black") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
   theme_classic() +
   theme(
     plot.title   = element_text(size = 14, face = "bold"),
@@ -3043,6 +3156,1274 @@ ggplot(s4w_he, aes(x = commWeightKids, y = cox_mean_kids)) +
   )
 ```
 
+# Final Figures?
+## No Weights
+### Baseline
+```{r}
+base_11 <- base_11 %>% mutate(efficacy = 0.039)
+base_he <- base_he %>% mutate(efficacy = 0.25)
 
+base <- rbind(base_11, base_he)
+```
 
+```{r}
+# Cox
+## Entire population
+ggplot(base, aes(x = gamma, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(base, aes(x = gamma, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(base, aes(x = gamma, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
 
+# Poisson
+## Entire population
+ggplot(base, aes(x = gamma, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(base, aes(x = gamma, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(base, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = unique(base$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+### Differential Susceptiblity
+```{r}
+ds_11 <- ds_11 %>% mutate(efficacy = 0.039)
+ds_he <- ds_he %>% mutate(efficacy = 0.25)
+
+ds <- rbind(ds_11, ds_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(ds, aes(x = gamma, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(ds, aes(x = gamma, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(ds, aes(x = gamma, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(ds, aes(x = gamma, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(ds, aes(x = gamma, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(ds, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+## Weights
+### Situation 1
+```{r}
+s1_11 <- s1_11 %>% mutate(efficacy = 0.039)
+s1_he <- s1_he %>% mutate(efficacy = 0.25)
+
+s1 <- rbind(s1_11, s1_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(s1, aes(x = gamma, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "cadetblue3") +
+  geom_point(color = "cadetblue3") +
+  scale_x_continuous(breaks = unique(s1$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(s1, aes(x = gamma, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "cadetblue3") +
+  geom_point(color = "cadetblue3") +
+  scale_x_continuous(breaks = unique(s1$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(s1, aes(x = gamma, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "cadetblue3") +
+  geom_point(color = "cadetblue3") +
+  scale_x_continuous(breaks = unique(s1$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(s1, aes(x = gamma, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "cadetblue3") +
+  geom_point(color = "cadetblue3") +
+  scale_x_continuous(breaks = unique(s1$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(s1, aes(x = gamma, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "cadetblue3") +
+  geom_point(color = "cadetblue3") +
+  scale_x_continuous(breaks = unique(s1$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(s1, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "cadetblue3") +
+  geom_point(color = "cadetblue3") +
+  scale_x_continuous(breaks = unique(s1$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+### Situation 2
+```{r}
+s2_11 <- s2_11 %>% mutate(efficacy = 0.039)
+s2_he <- s2_he %>% mutate(efficacy = 0.25)
+
+s2 <- rbind(s2_11, s2_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(s2, aes(x = gamma, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "chocolate3") +
+  geom_point(color = "chocolate3") +
+  scale_x_continuous(breaks = unique(s2$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(s1, aes(x = gamma, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "chocolate3") +
+  geom_point(color = "chocolate3") +
+  scale_x_continuous(breaks = unique(s1$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(s2, aes(x = gamma, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "chocolate3") +
+  geom_point(color = "chocolate3") +
+  scale_x_continuous(breaks = unique(s2$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(s2, aes(x = gamma, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "chocolate3") +
+  geom_point(color = "chocolate3") +
+  scale_x_continuous(breaks = unique(s2$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(s2, aes(x = gamma, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "chocolate3") +
+  geom_point(color = "chocolate3") +
+  scale_x_continuous(breaks = unique(s2$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(s2, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "chocolate3") +
+  geom_point(color = "chocolate3") +
+  scale_x_continuous(breaks = unique(s2$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+### Situation 3
+```{r}
+s3_11 <- s3_11 %>% mutate(efficacy = 0.039)
+s3_he <- s3_he %>% mutate(efficacy = 0.25)
+
+s3 <- rbind(s3_11, s3_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(s3, aes(x = gamma, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "darkseagreen3") +
+  geom_point(color = "darkseagreen3") +
+  scale_x_continuous(breaks = unique(s3$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(s3, aes(x = gamma, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "darkseagreen3") +
+  geom_point(color = "darkseagreen3") +
+  scale_x_continuous(breaks = unique(s3$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(s3, aes(x = gamma, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "darkseagreen3") +
+  geom_point(color = "darkseagreen3") +
+  scale_x_continuous(breaks = unique(s3$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(s3, aes(x = gamma, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "darkseagreen3") +
+  geom_point(color = "darkseagreen3") +
+  scale_x_continuous(breaks = unique(s3$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(s3, aes(x = gamma, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "darkseagreen3") +
+  geom_point(color = "darkseagreen3") +
+  scale_x_continuous(breaks = unique(s3$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(s3, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "darkseagreen3") +
+  geom_point(color = "darkseagreen3") +
+  scale_x_continuous(breaks = unique(s3$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+### Situation 4
+```{r}
+s4_11 <- s4_11 %>% mutate(efficacy = 0.039)
+s4_he <- s4_he %>% mutate(efficacy = 0.25)
+
+s4 <- rbind(s4_11, s4_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(s4, aes(x = gamma, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "rosybrown2") +
+  geom_point(color = "rosybrown2") +
+  scale_x_continuous(breaks = unique(s4$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(s4, aes(x = gamma, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "rosybrown2") +
+  geom_point(color = "rosybrown2") +
+  scale_x_continuous(breaks = unique(s4$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(s4, aes(x = gamma, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "rosybrown2") +
+  geom_point(color = "rosybrown2") +
+  scale_x_continuous(breaks = unique(s4$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(s4, aes(x = gamma, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "rosybrown2") +
+  geom_point(color = "rosybrown2") +
+  scale_x_continuous(breaks = unique(s4$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(s4, aes(x = gamma, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "rosybrown2") +
+  geom_point(color = "rosybrown2") +
+  scale_x_continuous(breaks = unique(s4$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(s4, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "rosybrown2") +
+  geom_point(color = "rosybrown2") +
+  scale_x_continuous(breaks = unique(s4$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+## Vary Weights
+### 1_total_weights_no_diff_sus
+```{r}
+s1w <- s1w %>% mutate(efficacy = 0.039)
+s1w_he <- s1w_he %>% mutate(efficacy = 0.25)
+
+w1 <- rbind(s1w, s1w_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(w1, aes(x = commWeight, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "darkslategray4") +
+  geom_point(color = "darkslategray4") +
+  scale_x_continuous(breaks = unique(w1$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(w1, aes(x = commWeight, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "darkslategray4") +
+  geom_point(color = "darkslategray4") +
+  scale_x_continuous(breaks = unique(w1$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Adult Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(w1, aes(x = commWeight, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "darkslategray4") +
+  geom_point(color = "darkslategray4") +
+  scale_x_continuous(breaks = unique(w1$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Child Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(w1, aes(x = commWeight, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "darkslategray4") +
+  geom_point(color = "darkslategray4") +
+  scale_x_continuous(breaks = unique(w1$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(w1, aes(x = commWeight, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "darkslategray4") +
+  geom_point(color = "darkslategray4") +
+  scale_x_continuous(breaks = unique(w1$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Adult Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(w1, aes(x = commWeight, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "darkslategray4") +
+  geom_point(color = "darkslategray4") +
+  scale_x_continuous(breaks = unique(w1$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Child Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+### 2_total_weights_diff_sus
+```{r}
+s2w <- s2w %>% mutate(efficacy = 0.039)
+s2w_he <- s2w_he %>% mutate(efficacy = 0.25)
+
+w2 <- rbind(s2w, s2w_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(w2, aes(x = commWeight, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "sienna4") +
+  geom_point(color = "sienna4") +
+  scale_x_continuous(breaks = unique(w2$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(w2, aes(x = commWeight, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "sienna4") +
+  geom_point(color = "sienna4") +
+  scale_x_continuous(breaks = unique(w2$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Adult Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(w2, aes(x = commWeight, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "sienna4") +
+  geom_point(color = "sienna4") +
+  scale_x_continuous(breaks = unique(w2$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Child Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(w2, aes(x = commWeight, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "sienna4") +
+  geom_point(color = "sienna4") +
+  scale_x_continuous(breaks = unique(w2$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(w2, aes(x = commWeight, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "sienna4") +
+  geom_point(color = "sienna4") +
+  scale_x_continuous(breaks = unique(w2$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Adult Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(w2, aes(x = commWeight, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "sienna4") +
+  geom_point(color = "sienna4") +
+  scale_x_continuous(breaks = unique(w2$commWeight)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Child Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+### 3_diff_weights_no_diff_sus
+```{r}
+s3w <- s3w %>% mutate(efficacy = 0.039)
+s3w_he <- s3w_he %>% mutate(efficacy = 0.25)
+
+w3 <- rbind(s3w, s3w_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(w3, aes(x = commWeightKids, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "palegreen4") +
+  geom_point(color = "palegreen4") +
+   facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w3$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(w3, aes(x = commWeightKids, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "palegreen4") +
+  geom_point(color = "palegreen4") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w3$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Adult Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(w3, aes(x = commWeightKids, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "palegreen4") +
+  geom_point(color = "palegreen4") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w3$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Child Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(w3, aes(x = commWeightKids, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "palegreen4") +
+  geom_point(color = "palegreen4") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w3$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(w3, aes(x = commWeightKids, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "palegreen4") +
+  geom_point(color = "palegreen4") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w3$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Adult Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(w3, aes(x = commWeightKids, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "palegreen4") +
+  geom_point(color = "palegreen4") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w3$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Child Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+### 4_diff_weights_diff_sus
+```{r}
+s4w <- s4w %>% mutate(efficacy = 0.039)
+s4w_he <- s4w_he %>% mutate(efficacy = 0.25)
+
+w4 <- rbind(s4w, s4w_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(w4, aes(x = commWeightKids, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "pink3") +
+  geom_point(color = "pink3") +
+   facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w4$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(w4, aes(x = commWeightKids, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "pink3") +
+  geom_point(color = "pink3") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w4$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Adult Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(w4, aes(x = commWeightKids, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "pink3") +
+  geom_point(color = "pink3") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w4$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Child Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(w4, aes(x = commWeightKids, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "pink3") +
+  geom_point(color = "pink3") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w4$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(w4, aes(x = commWeightKids, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "pink3") +
+  geom_point(color = "pink3") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w4$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Adult Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(w4, aes(x = commWeightKids, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "pink3") +
+  geom_point(color = "pink3") +
+  facet_wrap(~commWeightAdults,
+             labeller = labeller(commWeightAdults = as_labeller(function(x) paste0("Community weight (Adults): ", x))),
+             scales = "free_y",
+             nrow = 1) +
+  scale_x_continuous(breaks = unique(w4$commWeightKids)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = "Coverage of the true effect by time spent in the city",
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Child Population",
+    x = expression(textstyle("Time spent outside the cluster / community weight") ~omega),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```

@@ -61,28 +61,18 @@ int main(int argc, char *argv[]){
   
   /* MCMC --------------------------------------------------------------------------------------------------------------- */
   
-  // double starters[3][6] = {
-  //   {0.0020, 0.000222, 2, 0.04, 5, 1.5},
-  //   {0.0024, 0.000178, 5, 0.03, 3, 0.5},
-  //   {0.0028, 0.000267, 0.5, 0.05, 1, 0.333}};
-  // 
-  // int chain_id = atoi(getenv("SLURM_ARRAY_TASK_ID"));
-  // double init_alpha  = starters[chain_id][0];
-  // double init_beta   = starters[chain_id][1];
-  // double init_gamma  = starters[chain_id][2];
-  // double init_r      = starters[chain_id][3];
-  // double init_Gta    = starters[chain_id][4];
-  // double init_Gtb    = starters[chain_id][5];
+  double starters[3][6] = {
+    {0.0040, 0.0004, 1, 0.05, 5, 1.5},
+    {0.0044, 0.00045, 0.5, 0.2, 3, 0.5},
+    {0.0049, 0.0005, 2, 0.1, 1, 0.333}};
 
-  // testing bc what is going on
-  int chain_id = 0;
-  double init_alpha  = 0.0024;
-  double init_beta   = 0.000222;
-  double init_gamma  = 2;
-  double init_r      = 0.039;
-  double init_Gta    = 4;
-  double init_Gtb    = 0.5;
-  
+  int chain_id = atoi(getenv("SLURM_ARRAY_TASK_ID"));
+  double init_alpha  = starters[chain_id][0];
+  double init_beta   = starters[chain_id][1];
+  double init_gamma  = starters[chain_id][2];
+  double init_r      = starters[chain_id][3];
+  double init_Gta    = starters[chain_id][4];
+  double init_Gtb    = starters[chain_id][5];
   
   // unique seed?
   gsl_rng_set(RNG, 987654321UL + chain_id);

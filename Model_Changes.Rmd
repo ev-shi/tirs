@@ -15,48 +15,19 @@ library(gridExtra)
 ```
 
 # Simulated Data
+Try with 
 ```{r}
-sim_pop <- here::here("sim_pops", "blockRe0p60_clusterRe0p50_gamma2p00_sim1.csv") %>%
+sim_pop <- here::here("sim_pops", "blockRe1.0000_clusterRe1.0000_gamma1.5000_run001.csv") %>%
   rio::import() %>% 
   dplyr::as_tibble()
 ```
 
-```{r}
-sim_cases <- sim_pop %>% 
-  filter(infected == 1)
-```
-
-
 ## Cleaning
 ### all cases
-```{r}
-infected <- sim_cases %>% 
-  mutate(symptom_onset = tau - round(runif(1, 3, 10), 0)) %>% 
-  select(ID, Cluster, cluster_block, TIRS, symptom_onset)
-```
-write to txt file
-```{r}
-write.table(infected, file = "infected.txt", sep = " ", row.names = FALSE,
-            col.names = FALSE)
-```
-1248 infected people only
 
-ok wow i cannot do this many people it would take way too long
-i'll try with....100? 200?
 ```{r}
-sample <- sample(infected$ID, 100)
-hundred_pos <- infected %>% 
-  filter(ID %in% sample)
-```
-write to txt file
-```{r}
-write.table(hundred_pos, file = "hundred.txt", sep = " ", row.names = FALSE,
-            col.names = FALSE)
-```
-
-
-### reported cases only:
-```{r}
+# sim_cases <- sim_pop %>% 
+#   filter(infected == 1)
 sim_reported <- sim_pop %>% 
   filter(reported == 1)
 ```
@@ -67,24 +38,27 @@ IDblock
 IDcluster
 TIRS
 symptom_onset
+
 ```{r}
-positives <- sim_cases %>% 
+reported_inf <- sim_reported %>% 
   mutate(symptom_onset = tau - round(runif(1, 3, 10), 0)) %>% 
-  select(ID, Cluster, cluster_block, TIRS, symptom_onset)
+  dplyr::select(ID, Block, Cluster, TIRS, symptom_onset)
 ```
-
-uhhh just try with a small subset
-```{r}
-sample <- sample(positives$ID, 10)
-ten_pos <- positives %>% 
-  filter(ID %in% sample)
-```
-
 write to txt file
+
 ```{r}
-write.table(positives, file = "positives.txt", sep = " ", row.names = FALSE,
+write.table(infected, file = "rep_inf.txt", sep = " ", row.names = FALSE,
             col.names = FALSE)
 ```
+747 reported cases
+
+## real parameters
+  alpha  = -log((1 + 1 - n_per_block) + / (1 - n_per_block)) = 0.00402415
+  beta   = -log((1 - n_per_cluster + n_per_block) + / (n_per_block - n_per_cluster)) = 0.0004445432
+  gamma  = 1.5
+  r      = 0.039
+  Gta    = 4;
+  Gtb    = 0.5;
 
 # Real Data
 import data:
@@ -116,10 +90,16 @@ cases <- suspected %>%
 ```
 
 Format to match c.positives.alpha.txt
+IDperson
+IDblock
+IDcluster
+TIRS
+symptom_onset
+
 ```{r}
 positives <- cases %>% 
-  # IDperson, IDblock, IDcluster, date_symptoms, TIRS_arm, coordinates
-  dplyr::select(person_id, block_id, CLUSTER, Week_onset, Arm_1TIRS) %>% 
+  # IDperson, IDblock, IDcluster, TIRS_arm, date_symptoms
+  dplyr::select(person_id, block_id, CLUSTER, Arm_1TIRS, Week_onset) %>% 
   rename(cluster_id = CLUSTER,
          trial_arm = Arm_1TIRS,
          week_sympt_onset = Week_onset)

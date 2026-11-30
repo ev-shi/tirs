@@ -260,16 +260,20 @@ void GenDensity(Parameters *param, Global global){
   
 }
 
-/* Accept candidate */
-int stageAccept(long double candidate, long double old){
+/* Log Likelihood of the proposal distribution, the reflected normal, for the MH acceptance probability */
+long double logRefNorm(double a, double b, double sigma){
   
-  // log likelihood ratio of candidate and old states
-  long double lr = candidate - old;
+  // log density of reflecting N(a, sigma^2), evaluated at b
+  long double p1 = -0.5 * log(2.0 * M_PI * sigma * sigma);
+  long double denom = 1.0L / (2.0L * sigma * sigma);
+  long double d1 = b - a, d2 = b + a;
   
-  // Draw a uniform number u in (0,1) and log‑transform (better for small u)
-  long double u = log10(gsl_ran_flat(RNG, 0.0, 1.0));
+  long double p2 = - denom * d1 * d1;
+  long double p3 = - denom * d2 * d2;
   
-  return (u < lr);
+  // keep stable
+  long double maxp = (p2 > p3) ? p2 : p3;
+  return p1 + maxp + log(exp(p2 - maxp) + exp(p3 - maxp));
 }
 
 /* MCMC outpath file name */
@@ -277,13 +281,6 @@ void file_outpath(char *path, size_t path_sz, int chain_id) {
   
   snprintf(path, path_sz, "output/mcmc.%d.txt", chain_id + 1);
   
-}
-
-/* I just wanna see how long things take */
-double what_time(void){
-  struct timespec ts;
-  clock_gettime(CLOCK_MONOTONIC, &ts);
-  return ts.tv_sec + ts.tv_nsec * 1e-9;
 }
 
 /* Run MCMC chain */
@@ -319,15 +316,12 @@ void run_chain(int chain_id, int Nsim, int burnin, Individuals *indiv,
   
   // MCMC iterations
   for (int it = 0; it < Nsim; it++) {
-    double start_time = what_time();
     
     long double oldLogLike = currentLogLike;
     
     // update infection times
     GenDensity(&param, global); // for likelihood and FOI calculation
     updateInfecData(indiv, global, incidence, param);
-    
-    double after_infec = what_time();
     
     // go through parameters we want to update
     long double *current[] = {&current_alpha, &current_beta, &current_gamma, 
@@ -354,8 +348,10 @@ void run_chain(int chain_id, int Nsim, int burnin, Individuals *indiv,
       which_param(p, proposed);
       GenDensity(&param, global);
       long double candidateLogLike = LogLikelihood(indiv, global, incidence, param);
+      long double logRatio = candidateLogLike - oldLogLike +
+        logRefNorm(proposed, oldVal,*sigma[p]) - logRefNorm(oldVal, proposed, *sigma[p]);
       
-      if (stageAccept(candidateLogLike, oldLogLike)) {
+      if (log(gsl_ran_flat(RNG, 0.0, 1.0)) < logRatio) {
         *current[p] = proposed;
         oldLogLike = currentLogLike;
         currentLogLike = candidateLogLike;
@@ -374,11 +370,6 @@ void run_chain(int chain_id, int Nsim, int burnin, Individuals *indiv,
     
     printf("\rChain %d – In progress %d/%d", chain_id + 1, it + 1, Nsim);
     fflush(stdout);
-    
-    double end_time = what_time();
-    double elapsed = end_time - start_time;
-    printf("\tit %d: %.9f seconds", it, elapsed); fflush(stdout);
-    printf("\tinfec times: %.9f seconds", after_infec - start_time); fflush(stdout);
     
   } // end MCMC iterations 
   
