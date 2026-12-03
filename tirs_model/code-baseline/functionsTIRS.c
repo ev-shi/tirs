@@ -174,12 +174,15 @@ long double LogLikelihood(Individuals *indiv, Global global, Incidence incidence
     
     // calculate instantaneous FOI at tau
     double lambda_tj = foi_at_t(j, (int)tj, indiv, global, incidence, param);
+    // prevent -inf likelihood/non-zero FOI
+    if (lambda_tj <= 1e-12L) lambda_tj = 1e-12L;
     
     // calculate exponential (cumulative hazard) up to day before infection
     double cum_haz = 0.0;
     for (int t = 1; t<(int)tj; t++){
       cum_haz += foi_at_t(j, t, indiv, global, incidence, param);
     }
+    if (cum_haz > 1e100L) cum_haz = 1e100L; //floor
     
     loglike += log((long double) lambda_tj) - (long double) cum_haz;
     
@@ -263,8 +266,11 @@ void GenDensity(Parameters *param, Global global){
 /* Log Likelihood of the proposal distribution, the reflected normal, for the MH acceptance probability */
 long double logRefNorm(double a, double b, double sigma){
   
+  // prevent too-small sigma
+  if (sigma <= 0.0L) sigma = 1e-6L;
+  
   // log density of reflecting N(a, sigma^2), evaluated at b
-  long double p1 = -0.5 * log(2.0 * M_PI * sigma * sigma);
+  long double p1 = -0.5L * log(2.0L * M_PI * sigma * sigma);
   long double denom = 1.0L / (2.0L * sigma * sigma);
   long double d1 = b - a, d2 = b + a;
   
@@ -316,12 +322,13 @@ void run_chain(int chain_id, int Nsim, int burnin, Individuals *indiv,
   
   // MCMC iterations
   for (int it = 0; it < Nsim; it++) {
-    
-    long double oldLogLike = currentLogLike;
-    
+  
     // update infection times
     GenDensity(&param, global); // for likelihood and FOI calculation
     updateInfecData(indiv, global, incidence, param);
+    
+    currentLogLike = LogLikelihood(indiv, global, incidence, param);
+    long double oldLogLike = currentLogLike;
     
     // go through parameters we want to update
     long double *current[] = {&current_alpha, &current_beta, &current_gamma, 

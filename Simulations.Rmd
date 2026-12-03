@@ -412,8 +412,8 @@ write.table(weights[, c("comm_weight_kids", "comm_weight_adults")],
 ### Base
 ```{r}
 base_11 <- read_csv(
-  "sim_results/fixed_alpha_beta_1_1/no_weights/base_summary.csv")
-base_11_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/base_full.rds")
+  "sim_results/fixed_alpha_beta_1_1/no_weights/base/11_0039/base_summary.csv")
+base_11_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/base/11_0039/base_full.rds")
 ```
 
 ```{r}
@@ -646,12 +646,153 @@ ggplot(base_11, aes(x = gamma, y = pois_mean_kids)) +
   )
 ```
 
+### Diff Reporting
+```{r}
+dr_11 <- read_csv(
+  "sim_results/fixed_alpha_beta_1_1/no_weights/diff_rep/11_0039/dr_summary.csv")
+dr_11_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/diff_rep/11_0039/dr_full.rds")
+```
+
+Estimated effectiveness
+
+```{r}
+# Cox 
+## Entire pop
+ggplot(dr_11, aes(x = gamma, y = cox_mean_full)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+## Adults
+ggplot(dr_11, aes(x = gamma, y = cox_mean_adults)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+## Children
+ggplot(dr_11, aes(x = gamma, y = cox_mean_kids)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_kids, ymax = cox_upr_mean_kids), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+# Poisson
+## Entire pop
+ggplot(dr_11, aes(x = gamma, y = pois_mean_full)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+## Adults
+ggplot(dr_11, aes(x = gamma, y = pois_mean_adults)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+## Children
+ggplot(dr_11, aes(x = gamma, y = pois_mean_kids)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_kids, ymax = pois_upr_mean_kids), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+```
+
 ### Diff Susceptibility
 ```{r}
 ds_11<- read_csv(
-  "sim_results/fixed_alpha_beta_1_1/no_weights/ds_summary.csv")
+  "sim_results/fixed_alpha_beta_1_1/no_weights/diff_sus/11_0039/ds_summary.csv")
 ds_11_full <- readRDS(
-  "sim_results/fixed_alpha_beta_1_1/no_weights/ds_full.rds")
+  "sim_results/fixed_alpha_beta_1_1/no_weights/diff_sus/11_0039/ds_full.rds")
 ```
 
 ```{r}
@@ -703,6 +844,72 @@ ggplot(ds_11, aes(x = gamma, y = prop_cox_yes_kids)) +
 
 Estimated Effectiveness
 ```{r}
+ggplot(ds_11, aes(x = gamma, y = cox_mean_full)) +
+  geom_point(shape = 21, color = "darkorchid", stroke = 1) +
+  geom_line(color = "darkorchid", linetype = "solid") +
+  geom_errorbar(aes(ymin =cox_lwr_mean_full, ymax = cox_upr_mean_full), width = 0.02, color = "darkorchid") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(ds_11, aes(x = gamma, y = cox_mean_adults)) +
+  geom_point(shape = 21, color = "darkorchid", stroke = 1) +
+  geom_line(color = "darkorchid", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax =cox_upr_mean_adults), width = 0.02, color = "darkorchid") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(ds_11, aes(x = gamma, y = cox_mean_kids)) +
+  geom_point(shape = 21, color = "darkorchid", stroke = 1) +
+  geom_line(color = "darkorchid", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_kids, ymax = cox_upr_mean_kids), width = 0.02, color = "darkorchid") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+# Poisson
 ggplot(ds_11, aes(x = gamma, y = pois_mean_full)) +
   geom_point(shape = 21, color = "darkorchid", stroke = 1) +
   geom_line(color = "darkorchid", linetype = "solid") +
@@ -770,6 +977,195 @@ ggplot(ds_11, aes(x = gamma, y = pois_mean_kids)) +
   )
 ```
 
+### Diff Rep Diff Sus
+```{r}
+drds_11<- read_csv(
+  "sim_results/fixed_alpha_beta_1_1/no_weights/diff_rep_sus/11_0039/drds_summary.csv")
+drds_11_full <- readRDS(
+  "sim_results/fixed_alpha_beta_1_1/no_weights/diff_rep_sus/11_0039/drds_full.rds")
+```
+
+```{r}
+ggplot(ds_11, aes(x = gamma, y = prop_cox_yes_full)) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+  scale_y_continuous(breaks = seq(0.1, 1, by = 0.1),
+                     limits = c(0.1,1)) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: All",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+
+ggplot(ds_11, aes(x = gamma, y = prop_cox_yes_adults)) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+  scale_y_continuous(breaks = seq(0.1, 1, by = 0.1),
+                     limits = c(0.1,1)) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+
+ggplot(ds_11, aes(x = gamma, y = prop_cox_yes_kids)) +
+  geom_line(color = "darkorchid") +
+  geom_point(color = "darkorchid") +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+  scale_y_continuous(breaks = seq(0.1, 1, by = 0.1),
+                     limits = c(0.1,1)) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+```
+
+Estimated Effectiveness
+```{r}
+ggplot(drds_11, aes(x = gamma, y = cox_mean_full)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin =cox_lwr_mean_full, ymax = cox_upr_mean_full), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(drds_11, aes(x = gamma, y = cox_mean_adults)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax =cox_upr_mean_adults), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(drds_11, aes(x = gamma, y = cox_mean_kids)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_kids, ymax = cox_upr_mean_kids), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+# Poisson
+ggplot(drds_11, aes(x = gamma, y = pois_mean_full)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_full, ymax = pois_upr_mean_full), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(drds_11, aes(x = gamma, y = pois_mean_adults)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(drds_11, aes(x = gamma, y = pois_mean_kids)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_kids, ymax = pois_upr_mean_kids), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+```
 
 ## Weights
 ### Situation 1
@@ -1842,14 +2238,12 @@ ggplot(s4w, aes(x = commWeightKids, y = cox_mean_kids)) +
   )
 ```
 
-# Higher Efficacy and AlphaBeta 0.9
+# Higher Efficacy
 ## No Weights
 ### Base
 ```{r}
-base_he <- read_csv("sim_results/fixed_alpha_beta_1_1/no_weights/base_summary_0909.csv") 
-base_he <- base_he %>% filter(block == 0.9)
-
-base_he_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/base_full_0909.rds")
+base_he <- read_csv("sim_results/fixed_alpha_beta_1_1/no_weights/base/11_025/base_summary.csv") 
+base_he_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/base/11_025/base_full.rds")
 ```
 
 ```{r}
@@ -1905,7 +2299,7 @@ ggplot(base_he, aes(x = gamma, y = cox_mean_full)) +
   geom_point(shape = 21, color = "black", stroke = 1) +
   geom_line(color = "black", linetype = "solid") +
   geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "black") +
-  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
   labs(
     title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
@@ -1927,7 +2321,7 @@ ggplot(base_he, aes(x = gamma, y = cox_mean_adults)) +
   geom_point(shape = 21, color = "black", stroke = 1) +
   geom_line(color = "black", linetype = "solid") +
   geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "black") +
-  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
   labs(
     title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
@@ -1949,7 +2343,7 @@ ggplot(base_he, aes(x = gamma, y = cox_mean_kids)) +
   geom_point(shape = 21, color = "black", stroke = 1) +
   geom_line(color = "black", linetype = "solid") +
   geom_errorbar(aes(ymin = cox_lwr_mean_kids, ymax = cox_upr_mean_kids), width = 0.02, color = "black") +
-  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
   labs(
     title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
@@ -1966,70 +2360,295 @@ ggplot(base_he, aes(x = gamma, y = cox_mean_kids)) +
     axis.title   = element_text(size = 12),
     legend.position = "bottom"
   )
+# Poisson
+ggplot(base_he, aes(x = gamma, y = pois_mean_full)) +
+  geom_point(shape = 21, color = "black", stroke = 1) +
+  geom_line(color = "black", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "black") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(base_he, aes(x = gamma, y = pois_mean_adults)) +
+  geom_point(shape = 21, color = "black", stroke = 1) +
+  geom_line(color = "black", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "black") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(base_he, aes(x = gamma, y = pois_mean_kids)) +
+  geom_point(shape = 21, color = "black", stroke = 1) +
+  geom_line(color = "black", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_kids, ymax = pois_upr_mean_kids), width = 0.02, color = "black") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
 ```
 
-
-### Differential Suscepbility
+### Differential Reporting
 ```{r}
-ds_he <- read_csv("sim_results/fixed_alpha_beta_1_1/no_weights/ds_summary_0909.csv")
-ds_he <- ds_he %>% filter(block == 0.9)
-ds_he_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/ds_full_0909.rds")
-```
-
-```{r}
-ggplot(ds_he, aes(x = gamma, y = prop_cox_yes_full)) +
-  geom_line(color = "darkorchid") +
-  geom_point(color = "darkorchid") +
-  scale_x_continuous(breaks = unique(ds_11$gamma)) +
-  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
-                     limits = c(0,1)) +
-  labs(
-    title = expression(textstyle("Coverage of the true effect (0.25) by") ~gamma),
-    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: All",
-    x = expression(gamma~" (transmission multiplier)"),
-    y = "Proportion of runs with true effect inside 95% CI",
-  ) +
-  theme_classic() +
-  theme(legend.position = "bottom")
-
-ggplot(ds_he, aes(x = gamma, y = prop_cox_yes_adults)) +
-  geom_line(color = "darkorchid") +
-  geom_point(color = "darkorchid") +
-  scale_x_continuous(breaks = unique(ds_11$gamma)) +
-  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
-                     limits = c(0,1)) +
-  labs(
-    title = expression(textstyle("Coverage of the true effect (0.25) by") ~gamma),
-    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
-    x = expression(gamma~" (transmission multiplier)"),
-    y = "Proportion of runs with true effect inside 95% CI",
-  ) +
-  theme_classic() +
-  theme(legend.position = "bottom")
-
-ggplot(ds_he, aes(x = gamma, y = prop_cox_yes_kids)) +
-  geom_line(color = "darkorchid") +
-  geom_point(color = "darkorchid") +
-  scale_x_continuous(breaks = unique(ds_11$gamma)) +
-  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
-                     limits = c(0,1)) +
-  labs(
-    title = expression(textstyle("Coverage of the true effect (0.25) by") ~gamma),
-    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
-    x = expression(gamma~" (transmission multiplier)"),
-    y = "Proportion of runs with true effect inside 95% CI",
-  ) +
-  theme_classic() +
-  theme(legend.position = "bottom")
+dr_he <- read_csv("sim_results/fixed_alpha_beta_1_1/no_weights/diff_rep/11_025/dr_summary.csv") 
+dr_he_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/diff_rep/11_025/dr_full.rds")
 ```
 
 Estimated Effectiveness
 ```{r}
+ggplot(dr_he, aes(x = gamma, y = cox_mean_full)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(dr_he, aes(x = gamma, y = cox_mean_adults)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(dr_he, aes(x = gamma, y = cox_mean_kids)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_kids, ymax = cox_upr_mean_kids), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+# Poisson
+ggplot(dr_he, aes(x = gamma, y = pois_mean_full)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(dr_he, aes(x = gamma, y = pois_mean_adults)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(dr_he, aes(x = gamma, y = pois_mean_kids)) +
+  geom_point(shape = 21, color = "dodgerblue2", stroke = 1) +
+  geom_line(color = "dodgerblue2", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_kids, ymax = pois_upr_mean_kids), width = 0.02, color = "dodgerblue2") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+```
+
+### Differential Suscepbility
+```{r}
+ds_he <- read_csv("sim_results/fixed_alpha_beta_1_1/no_weights/diff_sus/11_025/ds_summary.csv")
+ds_he_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/diff_sus/11_025/ds_full.rds")
+```
+
+Estimated Effectiveness
+```{r}
+# Cox
+ggplot(ds_he, aes(x = gamma, y = cox_mean_full)) +
+  geom_point(shape = 21, color = "darkorchid", stroke = 1) +
+  geom_line(color = "darkorchid", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_full, ymax = cox_upr_mean_full), width = 0.02, color = "darkorchid") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(ds_he, aes(x = gamma, y = cox_mean_adults)) +
+  geom_point(shape = 21, color = "darkorchid", stroke = 1) +
+  geom_line(color = "darkorchid", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "darkorchid") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(ds_he, aes(x = gamma, y = cox_mean_kids)) +
+  geom_point(shape = 21, color = "darkorchid", stroke = 1) +
+  geom_line(color = "darkorchid", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_kids, ymax = cox_upr_mean_kids), width = 0.02, color = "darkorchid") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(ds_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+# Poisson
 ggplot(ds_he, aes(x = gamma, y = pois_mean_full)) +
   geom_point(shape = 21, color = "darkorchid", stroke = 1) +
   geom_line(color = "darkorchid", linetype = "solid") +
   geom_errorbar(aes(ymin = pois_lwr_mean_full, ymax = pois_upr_mean_full), width = 0.02, color = "darkorchid") +
-  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
   labs(
     title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
@@ -2051,7 +2670,7 @@ ggplot(ds_he, aes(x = gamma, y = pois_mean_adults)) +
   geom_point(shape = 21, color = "darkorchid", stroke = 1) +
   geom_line(color = "darkorchid", linetype = "solid") +
   geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "darkorchid") +
-  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
   labs(
     title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
@@ -2073,7 +2692,7 @@ ggplot(ds_he, aes(x = gamma, y = pois_mean_kids)) +
   geom_point(shape = 21, color = "darkorchid", stroke = 1) +
   geom_line(color = "darkorchid", linetype = "solid") +
   geom_errorbar(aes(ymin = pois_lwr_mean_kids, ymax = pois_upr_mean_kids), width = 0.02, color = "darkorchid") +
-  geom_hline(yintercept = 0.039, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
   labs(
     title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
@@ -2092,7 +2711,149 @@ ggplot(ds_he, aes(x = gamma, y = pois_mean_kids)) +
   )
 ```
 
-## Weights (Alpha1Beta1)
+
+### Differential Rep Sus
+```{r}
+drds_he <- read_csv("sim_results/fixed_alpha_beta_1_1/no_weights/diff_rep_sus/11_025/drds_summary.csv") 
+drds_he_full <- readRDS("sim_results/fixed_alpha_beta_1_1/no_weights/diff_rep_sus/11_025/drds_full.rds")
+```
+
+Estimated Effectiveness
+```{r}
+ggplot(drds_he, aes(x = gamma, y = cox_mean_full)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(drds_he, aes(x = gamma, y = cox_mean_adults)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_adults, ymax = cox_upr_mean_adults), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(drds_he, aes(x = gamma, y = cox_mean_kids)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_kids, ymax = cox_upr_mean_kids), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+# Poisson
+ggplot(drds_he, aes(x = gamma, y = pois_mean_full)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: All",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(drds_he, aes(x = gamma, y = pois_mean_adults)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_adults, ymax = pois_upr_mean_adults), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Adults",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+
+ggplot(drds_he, aes(x = gamma, y = pois_mean_kids)) +
+  geom_point(shape = 21, color = "orange", stroke = 1) +
+  geom_line(color = "orange", linetype = "solid") +
+  geom_errorbar(aes(ymin = pois_lwr_mean_kids, ymax = pois_upr_mean_kids), width = 0.02, color = "orange") +
+  geom_hline(yintercept = 0.25, linetype = "solid", color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Poisson estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Population: Children",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)"
+  ) +
+  scale_x_continuous(breaks = unique(base_11$gamma)) +
+#  scale_y_continuous(limits = c(0, 0.12)) + 
+  theme_classic() +
+  theme(
+    plot.title   = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title   = element_text(size = 12),
+    legend.position = "bottom"
+  )
+```
+
+## Weights
 ### Situation 1
 ```{r}
 s1_he<- read_csv(
@@ -3280,6 +4041,128 @@ ggplot(base, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))
         legend.title = element_text(face = "bold"))
 ```
 
+### Differential Reporting
+```{r}
+dr_11 <- dr_11 %>% mutate(efficacy = 0.039)
+dr_he <- dr_he %>% mutate(efficacy = 0.25)
+
+dr <- rbind(dr_11, dr_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(dr, aes(x = gamma, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "dodgerblue2") +
+  geom_point(color = "dodgerblue2") +
+  scale_x_continuous(breaks = unique(dr$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(dr, aes(x = gamma, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "dodgerblue2") +
+  geom_point(color = "dodgerblue2") +
+  scale_x_continuous(breaks = unique(dr$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(dr, aes(x = gamma, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "dodgerblue2") +
+  geom_point(color = "dodgerblue2") +
+  scale_x_continuous(breaks = unique(dr$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(dr, aes(x = gamma, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "dodgerblue2") +
+  geom_point(color = "dodgerblue2") +
+  scale_x_continuous(breaks = unique(dr$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(dr, aes(x = gamma, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "dodgerblue2") +
+  geom_point(color = "dodgerblue2") +
+  scale_x_continuous(breaks = unique(dr$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(dr, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "dodgerblue2") +
+  geom_point(color = "dodgerblue2") +
+  scale_x_continuous(breaks = unique(dr$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
 ### Differential Susceptiblity
 ```{r}
 ds_11 <- ds_11 %>% mutate(efficacy = 0.039)
@@ -3400,6 +4283,225 @@ ggplot(ds, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) 
   theme_classic() +
   theme(legend.position = "bottom",
         legend.title = element_text(face = "bold"))
+```
+
+### Differential Rep Sus
+```{r}
+drds_11 <- drds_11 %>% mutate(efficacy = 0.039)
+drds_he <- drds_he %>% mutate(efficacy = 0.25)
+
+drds <- rbind(drds_11, drds_he)
+```
+
+```{r}
+# Cox
+## Entire population
+ggplot(drds, aes(x = gamma, y = prop_cox_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "orange") +
+  geom_point(color = "orange") +
+  scale_x_continuous(breaks = unique(drds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+    linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(drds, aes(x = gamma, y = prop_cox_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "orange") +
+  geom_point(color = "orange") +
+  scale_x_continuous(breaks = unique(drds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Children
+ggplot(drds, aes(x = gamma, y = prop_cox_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "orange") +
+  geom_point(color = "orange") +
+  scale_x_continuous(breaks = unique(drds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Cox model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+
+# Poisson
+## Entire population
+ggplot(drds, aes(x = gamma, y = prop_pois_yes_full, linetype = factor(efficacy))) +
+  geom_line(color = "orange") +
+  geom_point(color = "orange") +
+  scale_x_continuous(breaks = unique(drds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Entire Population",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+## Adults
+ggplot(drds, aes(x = gamma, y = prop_pois_yes_adults, linetype = factor(efficacy))) +
+  geom_line(color = "orange") +
+  geom_point(color = "orange") +
+  scale_x_continuous(breaks = unique(drds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Adults",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+# Children
+ggplot(drds, aes(x = gamma, y = prop_pois_yes_kids, linetype = factor(efficacy))) +
+  geom_line(color = "orange") +
+  geom_point(color = "orange") +
+  scale_x_continuous(breaks = unique(drds$gamma)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.1),
+                     limits = c(0,1)) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  labs(
+    title = expression(textstyle("Coverage of the true effect (0.039) by") ~gamma),
+    subtitle = "Poisson model – proportion of runs whose 95% CI contains the truth; Population: Children",
+    x = expression(gamma~" (transmission multiplier)"),
+    y = "Proportion of runs with true effect inside 95% CI",
+  linetype = "Efficacy"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.title = element_text(face = "bold"))
+```
+
+### Low Efficacy
+```{r}
+base_11 <- base_11 %>% mutate(setting = "baseline")
+dr_11 <- dr_11 %>% mutate(setting = "diff_rep")
+ds_11 <- ds_11 %>% mutate(setting = "diff_sus")
+drds_11 <- drds_11 %>% mutate(setting = "diff_rep_sus")
+
+low_eff <- rbind(base_11, dr_11, ds_11, drds_11)
+```
+
+```{r}
+low_eff <- low_eff %>% filter(gamma != 0)
+```
+
+
+Estimated Effectiveness
+```{r}
+# Cox 
+## Entire pop
+ggplot(low_eff, aes(x = gamma, y = cox_mean_full,
+                    group = setting, color = setting)) +
+  geom_point(shape = 21, stroke = 1) +
+  geom_line(linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_full, ymax = cox_upr_mean_full), 
+                width = 0.02, color = "black") +
+  geom_hline(yintercept = 0.039, linetype = "solid", 
+             color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", 
+             color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 3.9%; Entire Population",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)",
+    color = "Setting"
+  ) +
+  scale_x_continuous(breaks = unique(low_eff$gamma)) +
+  scale_colour_manual(values = c("baseline" = "black",
+                                 "diff_rep" = "dodgerblue2",
+                                 "diff_sus" = "darkorchid",
+                                 "diff_rep_sus" = "orange")) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title = element_text(size = 12),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold")
+  )
+```
+
+### High Efficacy
+```{r}
+base_he <- base_he %>% mutate(setting = "baseline")
+dr_he <- dr_he %>% mutate(setting = "diff_rep")
+ds_he <- ds_he %>% mutate(setting = "diff_sus")
+drds_he <- drds_he %>% mutate(setting = "diff_rep_sus")
+
+high_eff <- rbind(base_he, dr_he, ds_he, drds_he)
+```
+
+Estimated Effectiveness
+```{r}
+# Cox 
+## Entire pop
+ggplot(high_eff, aes(x = gamma, y = cox_mean_full,
+                    group = setting, color = setting)) +
+  geom_point(shape = 21, stroke = 1) +
+  geom_line(linetype = "solid") +
+  geom_errorbar(aes(ymin = cox_lwr_mean_full, ymax = cox_upr_mean_full), 
+                width = 0.02, color = "black") +
+  geom_hline(yintercept = 0.25, linetype = "solid", 
+             color = "red", linewidth = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", 
+             color = "darkblue", linewidth = 0.5) +
+  labs(
+    title = expression(textstyle("Cox estimated efficacy of the intervention vs. ") ~gamma),
+    subtitle = "True efficacy = 25%; Entire Population",
+    x = expression(gamma),
+    y = "Estimated efficacy (1 – HR)",
+    color = "Setting"
+  ) +
+  scale_x_continuous(breaks = unique(low_eff$gamma)) +
+  scale_colour_manual(values = c("baseline" = "black",
+                                 "diff_rep" = "dodgerblue2",
+                                 "diff_sus" = "darkorchid",
+                                 "diff_rep_sus" = "orange")) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 10),
+    axis.title = element_text(size = 12),
+    legend.position = "bottom",
+    legend.title = element_text(face = "bold")
+  )
 ```
 
 ## Weights
