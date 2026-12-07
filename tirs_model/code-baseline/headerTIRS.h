@@ -86,6 +86,9 @@ long double LogLikelihood(Individuals *indiv, Global global, Incidence incidence
 /* Update unknown infection times using Metropolis-Hastings step*/
 void updateInfecData(Individuals *indiv, Global global, Incidence incidence, Parameters param);
 
+/* log of parameter priors */
+long double logPriors(Parameters param);
+
 /* Draw from a reflected normal distribution about 0 */
 double rnorm_reflect_pos(double mean, double sd);
 

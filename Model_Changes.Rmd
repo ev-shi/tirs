@@ -12,6 +12,7 @@ library(tidyverse)
 library(rio)
 library(ggplot2)
 library(gridExtra)
+library(coda)
 ```
 
 # Simulated Data
@@ -115,54 +116,74 @@ write.table(positives, file = "real_dat_pos.txt", sep = " ", row.names = FALSE,
 # MCMC Results
 Read in results
 ```{r}
-chain1 <- here::here("tirs_model", "output", "mcmc.50000.txt") %>%
-  rio::import() %>% 
-  dplyr::as_tibble()
-chain2 <- here::here("tirs_model", "output", "mcmc.50000.txt") %>%
-  rio::import() %>% 
-  dplyr::as_tibble()
-chain3 <- here::here("tirs_model", "output", "mcmc.50000.txt") %>%
-  rio::import() %>% 
-  dplyr::as_tibble()
-```
+# chain1 <- here::here("tirs_model", "output", "mcmc.1.txt") %>%
+#   rio::import() %>% 
+#   dplyr::as_tibble()
+# chain2 <- here::here("tirs_model", "output", "mcmc.2.txt") %>%
+#   rio::import() %>% 
+#   dplyr::as_tibble()
+# chain3 <- here::here("tirs_model", "output", "mcmc.3.txt") %>%
+#   rio::import() %>% 
+#   dplyr::as_tibble()
 
-
-```{r}
-here()
-mcmc_chains <- read.table(
-  here("model_output", "mcmc_chains", "mcmc.alpha-s1.txt"), 
-  sep=" ", 
-  header = TRUE)
-mcmc_chains <- mcmc_chains %>% 
-  mutate(iter = row_number())
-mcmc_long <- mcmc_chains %>% 
-  pivot_longer(cols = c(alpha, gamma, Gta, Gtb, nSim, logL, nAccept),
-               names_to = "fitted_var",
-               values_to = "value") 
-
-plot_trace_density <- function(variable, colour = "#2C3E50") {
-  trace <- ggplot(filter(mcmc_long, fitted_var == variable),
-                  aes(x = iter, y = value)) +
-    geom_line(colour = colour, alpha = 0.6) +
-    theme_minimal() +
-    labs(title = variable,
-         x = NULL,
-         y = NULL) +
-    theme(legend.position = "none",
-          plot.title = element_text(hjust = 0.5))
-
-  dens <- ggplot(filter(mcmc_long, fitted_var == variable),
-                 aes(x = value)) +
-    geom_density(fill = colour, alpha = 0.25, colour = "NA") +
-    theme_minimal() +
-    labs(y = NULL,
-         x = NULL) +
-    theme(legend.position = "none",
-          plot.title = element_text(hjust = 0.5))
-
-  grid.arrange(trace, dens, nrow = 2, heights = c(2, 1))
+read_chain <- function(index){
+  here::here("tirs_model", "output", sprintf("mcmc.%d.txt", index)) %>% 
+    read_delim(delim = " ", col_names = TRUE, comment = "#") %>% 
+    mutate(chain = index)
 }
 
-plot_trace_density("alpha")
+chains <- bind_rows(read_chain(1), read_chain(2), read_chain(3))
+```
+
+## Trace Plots
+Trace Plot Function
+```{r}
+trace_plot <- function(param, ylab = NULL) {
+  ggplot(chains, aes(x = nSim,
+                     y = .data[[param]],
+                     color = factor(chain))) +
+    geom_line() +
+    labs(x = "Interation",
+         y = ylab %||% param,
+         color = "Chain") +
+    theme(legend.position = "none") +
+    theme_classic()
+}
+```
+
+```{r}
+trace_plot("alpha", "alpha")
+trace_plot("beta", "beta")
+trace_plot("gamma", "gamma")
+trace_plot("r", "r")
+trace_plot("Gta", "Gta")
+trace_plot("Gtb", "Gtb")
+```
+
+## Diagnostics
+coda format
+```{r}
+# list of chains
+chains_list <- split(chains, chains$chain)
+
+# convert to mcmc format?
+mcmc_list <- lapply(chains_list, function(df) {
+  as.mcmc(as.matrix(df[, c("alpha", "beta", "gamma", "r", "Gta", "Gtb")]))
+})
+```
+
+Gelman-Rubin
+```{r}
+gelman.diag(mcmc_list, multivariate = FALSE)
+```
+
+Effective sample size
+```{r}
+effectiveSize(mcmc_list)
+```
+
+Autocorrelation plots
+```{r}
+autocorr.plot(mcmc_list[[1]][, 1])
 ```
 

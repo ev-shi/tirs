@@ -226,6 +226,37 @@ void updateInfecData(Individuals *indiv, Global global, Incidence incidence, Par
   } // end for loop
 } 
 
+/* log of parameter priors */
+long double logPriors(Parameters param) {
+  
+  long double lp = 0.0L;
+  
+  // Log-normal priors for alpha, beta, and gamma
+ const double a_mu = 0.0004, a_sigma = 0.5;
+ const double b_mu = 0.00045, b_sigma = 0.05;
+ const double g_mu = 1.5, g_sigma = 1;
+ lp += -pow(log(param.alpha) - a_mu, 2) / (2.0 * a_sigma * a_sigma) -
+   log(param.alpha) - 0.5 * log(2.0 * M_PI * a_sigma * a_sigma);
+ lp += -pow(log(param.beta) - b_mu, 2) / (2.0 * b_sigma * b_sigma) -
+   log(param.beta) - 0.5 * log(2.0 * M_PI * b_sigma * b_sigma);
+ lp += -pow(log(param.gamma) - g_mu, 2) / (2.0 * g_sigma * g_sigma) -
+   log(param.gamma) - 0.5 * log(2.0 * M_PI * g_sigma * g_sigma);
+ 
+ // Uniform(0, 1) for r, log density is 0
+ 
+ // Gamma prior for Gta and Gtb
+ const double k_a = 4.0, theta_a = 1;
+ const double k_b = 0.5, theta_b = 0.5;
+ lp += k_a * log(k_a / theta_a) - lgammal(k_a) + (k_a - 1) * 
+   log(param.Gta) - param.Gta / theta_a;
+ lp += k_b * log(k_b / theta_b) - lgammal(k_b) + (k_b - 1) * 
+   log(param.Gtb) - param.Gtb / theta_b;
+ 
+ return lp;
+  
+}
+
+
 /* Draw from a reflected normal distribution about 0 */
 double rnorm_reflect_pos(double mean, double sd){
   
@@ -352,11 +383,30 @@ void run_chain(int chain_id, int Nsim, int burnin, Individuals *indiv,
       double oldVal = *current[p];
       double proposed = rnorm_reflect_pos(oldVal, *sigma[p]);
       
+      // for log priors
+      Parameters oldParams = param;
+      Parameters newParams = param;
+      
+      switch(p){
+      case 0: newParams.alpha = proposed; break;
+      case 1: newParams.beta = proposed; break;
+      case 2: newParams.gamma = proposed; break;
+      case 3: newParams.r = proposed; break;
+      case 4: newParams.Gta = proposed; break;
+      case 5: newParams.Gtb = proposed; break;
+      }
+      
       which_param(p, proposed);
-      GenDensity(&param, global);
-      long double candidateLogLike = LogLikelihood(indiv, global, incidence, param);
+      GenDensity(&newParams, global);
+      long double candidateLogLike = LogLikelihood(indiv, global, incidence, newParams);
+      
+      long double logPriorOld = logPriors(oldParams);
+      long double logPriorNew = logPriors(newParams);
+      
       long double logRatio = candidateLogLike - oldLogLike +
-        logRefNorm(proposed, oldVal,*sigma[p]) - logRefNorm(oldVal, proposed, *sigma[p]);
+        logPriorNew - logPriorOld +
+        logRefNorm(proposed, oldVal,*sigma[p]) - 
+        logRefNorm(oldVal, proposed, *sigma[p]);
       
       if (log(gsl_ran_flat(RNG, 0.0, 1.0)) < logRatio) {
         *current[p] = proposed;
@@ -367,11 +417,13 @@ void run_chain(int chain_id, int Nsim, int burnin, Individuals *indiv,
       }
     }
     
+    long double acceptance_rate = (long double) accepted / (6 * (it + 1));
+    
     // Write to file after burn-in 
     if (it >= burnin) {
-      fprintf(mcmc, "%d %.10Lf %.10Lf %.10Lf %.10Lf %.10Lf %.10Lf %.10Lf %d\n",
+      fprintf(mcmc, "%d %.10Lf %.10Lf %.10Lf %.10Lf %.10Lf %.10Lf %.10Lf %d %.3Lf\n",
               it+1, current_alpha, current_beta, current_gamma, current_r,
-              current_Gta, current_Gtb, currentLogLike, accepted);
+              current_Gta, current_Gtb, currentLogLike, accepted, acceptance_rate);
       fflush(mcmc);
     } 
     
